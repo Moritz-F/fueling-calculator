@@ -1,0 +1,11 @@
+export const INK = '#141D38' // Hauptknopf, Auswahl, Regler
+export const YELLOW = '#FFE01B' // nur für Energie: Kohlenhydrate, Intensität, fertiger Plan. Auf Dunkelblau auch der Hauptknopf
+export const PAPER = '#F0EEE8'
+export const SKY = '#A9D0F2' // nur in Zeichnungen, zum Beispiel Wasser in der Flasche
+export const MUTED = '#5C5A54'
+export const GREY = '#E3E1DA'
+export const HONEY = '#E9B800'
+export const NIGHT = '#26325A'
+export const PALE = '#FFF1A0' // Knöpfe auf Gelb
+export const EDGE = 24 // Rand links und rechts
+export const FONT = 'Archivo, Arial, sans-serif'
