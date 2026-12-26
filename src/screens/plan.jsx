@@ -419,14 +419,27 @@ export function Fahrplan({ v }) {
   )
 }
 
+// Der Kopf hat keine eigene Farbe: Er zeigt den Abschnitt, der gerade unter ihm durchläuft.
+// Knöpfe, Uhrzeit und Akku wechseln ihren Ton, sobald die Kante des Abschnitts bei ihnen ankommt.
+const GROUND = { yellow: YELLOW, dark: INK, light: '#FFFFFF' }
 export function Herleitung({ v }) {
+  const head = useRef(null), list = useRef(null), bar = useRef(false), [tone, setTone] = useState('yellow')
+  const follow = () => {
+    const h = head.current.offsetHeight, parts = [...list.current.querySelectorAll('[data-ground]')].map((el) => ({ g: el.dataset.ground, y: h + el.offsetTop - list.current.scrollTop }))
+    const at = (y) => parts.reduce((hit, p, i) => (i === 0 || p.y <= y ? p : hit)).g
+    head.current.style.background = `linear-gradient(${parts.flatMap((p, i) => [`${GROUND[p.g]} ${i ? p.y : -9999}px`, `${GROUND[p.g]} ${parts[i + 1]?.y ?? 9999}px`]).join(', ')})`
+    setTone(at(70))
+    const dark = at(20) === 'dark'
+    if (dark !== bar.current) { bar.current = dark; v.setBarDark(dark) }
+  }
+  useLayoutEffect(() => { v.setBarDark(false); follow() }, [])
   return (
       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: '#FFFFFF' }}>
-        <div style={{ flex: 'none', background: YELLOW }}>
-          <Bar onBack={v.go.plan} tone="yellow"><Pill onClick={v.openAsk} tone="yellow">Nachfragen</Pill></Bar>
+        <div ref={head} style={{ flex: 'none', paddingBottom: 12, background: YELLOW, color: tone === 'dark' ? '#FFFFFF' : INK }}>
+          <Bar onBack={v.go.plan} tone={tone}><Pill onClick={v.openAsk} tone={tone}>Nachfragen</Pill></Bar>
         </div>
-        <div className="scroll" style={{ flex: 1, minHeight: 0, background: '#FFFFFF' }}>
-          <div style={{ background: YELLOW, padding: `24px ${EDGE}px 40px` }}>
+        <div ref={list} onScroll={follow} className="scroll" style={{ position: 'relative', flex: 1, minHeight: 0, background: '#FFFFFF' }}>
+          <div data-ground="yellow" style={{ background: YELLOW, padding: `12px ${EDGE}px 40px` }}>
             <h1 style={{ margin: '0 0 28px', fontSize: 30, ...HEAD }}>Herleitung</h1>
             <h2 style={{ margin: 0, fontSize: 20, lineHeight: 1.2, fontWeight: 700 }}>So viele Kohlenhydrate</h2>
             <p style={{ margin: 0, fontSize: 64, lineHeight: 1, fontWeight: 800, fontStretch: '116%', letterSpacing: '-0.05em', whiteSpace: 'nowrap', marginTop: 8 }}>
@@ -468,7 +481,7 @@ export function Herleitung({ v }) {
               <strong>Dein Gewicht zählt hier nicht.</strong> Die Menge hängt daran, was dein Darm aufnehmen kann, und das ist bei großen und kleinen Menschen ähnlich.
             </p>
           </div>
-          <div style={{ background: INK, color: '#FFFFFF', padding: `40px ${EDGE}px 44px` }}>
+          <div data-ground="dark" style={{ background: INK, color: '#FFFFFF', padding: `40px ${EDGE}px 44px` }}>
             <h2 style={{ margin: 0, fontSize: 20, lineHeight: 1.2, fontWeight: 700 }}>So viel Wasser</h2>
             <p style={{ margin: 0, fontSize: 64, lineHeight: 1, fontWeight: 800, fontStretch: '116%', letterSpacing: '-0.05em', whiteSpace: 'nowrap', marginTop: 8 }}>
               ≈ {v.litres} l
@@ -524,7 +537,7 @@ export function Herleitung({ v }) {
             <p style={{ margin: 0, fontSize: 16 }}>{v.wiText}</p>
           </div>
           {v.hasMix && (
-            <div style={{ padding: `40px ${EDGE}px 0` }}>
+            <div data-ground="light" style={{ padding: `40px ${EDGE}px 0` }}>
               <h2 style={{ margin: 0, fontSize: 20, lineHeight: 1.2, fontWeight: 700 }}>So stark ist dein Mix</h2>
               <div style={{ marginTop: 14, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                 <Term value={`${v.bottle} g`}>Kohlenhydrate</Term>
@@ -539,7 +552,7 @@ export function Herleitung({ v }) {
               </p>
             </div>
           )}
-          <div style={{ padding: `40px ${EDGE}px 0` }}>
+          <div data-ground="light" style={{ padding: `40px ${EDGE}px 0` }}>
             <h2 style={{ margin: 0, fontSize: 20, lineHeight: 1.2, fontWeight: 700 }}>Wie genau ist das?</h2>
             <p style={{ margin: '6px 0 0', fontSize: 32, ...HEAD }}>{v.accText}</p>
             <div style={{ marginTop: 14, display: 'flex', gap: 4 }}>
